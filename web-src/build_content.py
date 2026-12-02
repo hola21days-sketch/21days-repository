@@ -58,7 +58,7 @@ def doc(lang,title,desc,path,inner,ld,alt=None,og='website'):
 {lds}
 </head>
 <body>
-<header class="top"><div class="top-in"><a class="logo" href="{'/' if lang=='es' else '/ca/'}">21DAY<span>S</span></a>
+<header class="top"><div class="top-in"><a class="logo" href="{'/' if lang=='es' else '/ca/'}"><span>21</span>DAYS</a>
 <nav><a class="hide-m" href="{serv}">{t['serv']}</a><a class="hide-m" href="/resultados/">{t['res']}</a><a href="/blog/">{t['blog']}</a>{sw}<a class="btn dk" href="/encajamos/">{t['cta']}</a></nav></div></header>
 {inner}
 <footer><div class="f-in"><span>{t['foot']}</span>

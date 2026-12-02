@@ -34,8 +34,11 @@ def doc(lang,title,desc,path,inner,ld,alt=None,og='website'):
         es_p,ca_p=(path,alt) if lang=='es' else (alt,path)
         alts=f'<link rel="alternate" hreflang="es" href="{D}{es_p}"><link rel="alternate" hreflang="ca" href="{D}{ca_p}"><link rel="alternate" hreflang="x-default" href="{D}{es_p}">'
     lds=''.join(f'<script type="application/ld+json">{json.dumps(x,ensure_ascii=False)}</script>' for x in ld)
-    sw=f'<a class="hide-m" href="{alt}" hreflang="{"ca" if lang=="es" else "es"}">{t["lang"]}</a>' if alt else ''
-    serv='/servicios/' if lang=='es' else '/ca/'
+    if alt: es_h,ca_h=(path,alt) if lang=='es' else (alt,path)
+    else: es_h,ca_h=(path,'/ca/') if lang=='es' else ('/',path)
+    cur=lambda l:' aria-current="true"' if l==lang else ''
+    sw=f'<span class="langs"><a href="{es_h}" hreflang="es"{cur("es")}>ES</a><a href="{ca_h}" hreflang="ca"{cur("ca")}>CA</a><a href="/en/" hreflang="en">EN</a></span>'
+    serv='/servicios/' if lang=='es' else '/ca/servicios/'
     return f'''<!doctype html>
 <html lang="{lang}">
 <head>
@@ -62,7 +65,7 @@ def doc(lang,title,desc,path,inner,ld,alt=None,og='website'):
 <nav><a class="hide-m" href="{serv}">{t['serv']}</a><a class="hide-m" href="/resultados/">{t['res']}</a><a href="/blog/">{t['blog']}</a>{sw}<a class="btn dk" href="/encajamos/">{t['cta']}</a></nav></div></header>
 {inner}
 <footer><div class="f-in"><span>{t['foot']}</span>
-<nav><a href="/servicios/">Servicios</a><a href="/resultados/">Resultados</a><a href="/blog/">Blog</a><a href="/agencia-marketing-mataro/">Mataró</a><a href="/agencia-marketing-maresme/">Maresme</a><a href="/agencia-marketing-granollers/">Granollers</a><a href="/agencia-marketing-barcelona/">Barcelona</a><a href="/ca/">Català</a><a href="/aviso-legal/">Aviso legal</a><a href="/privacidad/">Privacidad</a><a href="/cookies/">Cookies</a></nav></div></footer>
+<nav><a href="/servicios/">Servicios</a><a href="/resultados/">Resultados</a><a href="/blog/">Blog</a><a href="/agencia-marketing-mataro/">Mataró</a><a href="/agencia-marketing-maresme/">Maresme</a><a href="/agencia-marketing-granollers/">Granollers</a><a href="/agencia-marketing-barcelona/">Barcelona</a><a href="/aviso-legal/">Aviso legal</a><a href="/privacidad/">Privacidad</a><a href="/cookies/">Cookies</a></nav></div></footer>
 </body>
 </html>
 '''

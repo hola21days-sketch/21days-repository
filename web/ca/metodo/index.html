@@ -76,7 +76,7 @@ button{font:inherit;color:inherit}
 .num{font-variant-numeric:tabular-nums}
 .muted{color:var(--ink-2)}
 .lt{font-weight:300}
-.dots{background-image:radial-gradient(circle,var(--dot) 1px,transparent 1.6px);background-size:22px 22px}
+.dots{background-image:none}
 .link{border-bottom:1.5px solid currentColor;padding-bottom:1px;font-weight:600;transition:opacity .2s}
 .link:active{opacity:.55;transition-duration:0s}
 
@@ -241,7 +241,7 @@ a.reel:active{transform:scale(.97);transition-duration:.1s}
 @media (max-width:640px){.keep{grid-template-columns:1fr}}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
 .stat{position:relative;display:flex;align-items:center;gap:14px;min-height:96px;padding:18px 22px;border-radius:var(--r);background:var(--lime);overflow:hidden;transition:transform .35s var(--ease-out)}
-.stat::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(21,21,21,.12) 1px,transparent 1.6px);background-size:12px 12px;pointer-events:none}
+.stat::before{display:none}
 .stat b{position:relative;font-size:clamp(30px,3vw,42px);font-weight:600;letter-spacing:-.05em;line-height:1;white-space:nowrap}
 .stat span{position:relative;font-size:13px;font-weight:600;line-height:1.3}
 .stat:active{transform:scale(.98);transition-duration:.1s}
@@ -462,7 +462,7 @@ a.reel:active{transform:scale(.97);transition-duration:.1s}
 .cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3vw,40px) 16px}
 .case-card{display:flex;flex-direction:column;gap:16px}
 .case-card .cover{aspect-ratio:4/5;max-width:100%;border-radius:20px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;background:var(--tint);box-shadow:inset 0 0 0 1px var(--hair);position:relative;overflow:hidden;transition:transform .4s var(--ease-out)}
-.case-card .cover::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(21,21,21,.1) 1px,transparent 1.6px);background-size:14px 14px;pointer-events:none}
+.case-card .cover::before{display:none}
 .case-card .cover.l{background:var(--lime);box-shadow:none}
 .case-card .cover.g{background:var(--dark);color:#fff;box-shadow:none}
 .case-card .cover.g b{color:var(--lime)}

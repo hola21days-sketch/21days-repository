@@ -59,6 +59,7 @@ def doc(lang,title,desc,path,inner,ld,alt=None,og='website'):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap">
 <style>{CSS}</style>
 {lds}
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
 <header class="top"><div class="top-in"><a class="logo" href="{'/' if lang=='es' else '/ca/'}"><span>21</span>DAYS</a>

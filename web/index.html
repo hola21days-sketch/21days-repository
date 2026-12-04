@@ -807,8 +807,12 @@ footer{background:var(--dark);color:#fff;overflow:hidden}
 .office-video{position:relative;aspect-ratio:16/9;max-height:78vh;margin-bottom:clamp(20px,3vw,32px);border-radius:24px;overflow:hidden;background:var(--dark);display:grid;place-items:center}
 .slot-ph{display:grid;gap:14px;justify-items:center;padding:24px;text-align:center;color:rgba(255,255,255,.8);font-size:clamp(16px,1.6vw,20px);max-width:40ch}
 .office-video > video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
-.video.slotv.on .frame{aspect-ratio:9/16}
-.video.slotv.on .frame video{object-fit:cover}
+.video.slotv.on{grid-column:1/-1;order:-1;display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:12px clamp(20px,3vw,40px);align-items:center}
+.video.slotv.on .frame{grid-row:span 2;aspect-ratio:16/9;overflow:hidden;background:#000}
+.video.slotv.on .frame video{width:100%;height:100%;object-fit:contain;background:#000}
+.video.slotv.on b{font-size:var(--t-lg);letter-spacing:-.03em;align-self:end}
+.video.slotv.on span.who{align-self:start}
+@media (max-width:900px){.video.slotv.on{grid-template-columns:1fr}.video.slotv.on .frame{grid-row:auto}.video.slotv.on b{font-size:inherit}}
 @media (max-width:700px){.office-video{aspect-ratio:4/5}}
 
 /* Vídeo del proceso, con sonido (aparece cuando se sube proceso.mp4) */
@@ -1831,7 +1835,7 @@ footer{background:var(--dark);color:#fff;overflow:hidden}
       <div class="video slotv" data-src="casos/pilates/opinion.mp4"><div class="frame vclip"><video class="clip" data-auto src="casos/pilates/06_antes-ahora.mp4" data-poster="casos/pilates/06_antes-ahora.jpg" muted loop playsinline preload="none" aria-label="Caso de Pilates &amp; Co"></video><span class="state">Entrevista, muy pronto</span></div><b>Pilates &amp; Co</b><span class="who">Cómo estaban antes, qué ha mejorado y qué le dirían a otro dueño. Mientras tanto: <a class="link" href="/casos/pilates-and-co/">su caso</a></span></div>
       <div class="video slotv" data-src="casos/moss/opinion.mp4"><div class="frame vclip"><video class="clip" data-auto src="casos/moss/08_resultados.mp4" data-poster="casos/moss/08_resultados.jpg" muted loop playsinline preload="none" aria-label="Caso de MOSS"></video><span class="state">Entrevista, muy pronto</span></div><b>MOSS</b><span class="who">Cómo estaban antes, qué ha mejorado y qué le dirían a otro dueño. Mientras tanto: <a class="link" href="/casos/moss/">su caso</a></span></div>
       <div class="video slotv" data-src="casos/la-tremenda/opinion.mp4"><div class="frame vclip"><video class="clip" data-auto src="casos/la-tremenda/02_problema.mp4" data-poster="casos/la-tremenda/02_problema.jpg" muted loop playsinline preload="none" aria-label="Caso de La Tremenda"></video><span class="state">Entrevista, muy pronto</span></div><b>La Tremenda</b><span class="who">Cómo estaban antes, qué ha mejorado y qué le dirían a otro dueño. Mientras tanto: <a class="link" href="/casos/la-tremenda/">su caso</a></span></div>
-      <div class="video slotv" data-src="casos/mims/opinion.mp4"><div class="frame vclip"><video class="clip" data-auto src="casos/mims/05_virales.mp4" data-poster="casos/mims/05_virales.jpg" muted loop playsinline preload="none" aria-label="Caso de Mim’s"></video><span class="state">Entrevista, muy pronto</span></div><b>Mim’s</b><span class="who">Cómo estaban antes, qué ha mejorado y qué le dirían a otro dueño. Mientras tanto: <a class="link" href="/casos/mims/">su caso</a></span></div>
+      <div class="video slotv" data-src="casos/mims/opinion.mp4" data-poster="casos/mims/opinion.jpg"><div class="frame vclip"><video class="clip" data-auto src="casos/mims/05_virales.mp4" data-poster="casos/mims/05_virales.jpg" muted loop playsinline preload="none" aria-label="Caso de Mim’s"></video><span class="state">Entrevista, muy pronto</span></div><b>Mim’s</b><span class="who">Cómo estaban antes, qué ha mejorado y qué le dirían a otro dueño. <a class="link" href="/casos/mims/">Ver su caso</a></span></div>
       <div class="video slotv" data-src="casos/clinica-dermaesthetics/opinion.mp4"><div class="frame vclip"><video class="clip" data-auto src="casos/clinica-dermaesthetics/05_virales.mp4" data-poster="casos/clinica-dermaesthetics/05_virales.jpg" muted loop playsinline preload="none" aria-label="Caso de Clínica Dermaesthetics"></video><span class="state">Entrevista, muy pronto</span></div><b>Clínica Dermaesthetics</b><span class="who">Cómo estaban antes, qué ha mejorado y qué le dirían a otro dueño. Mientras tanto: <a class="link" href="/casos/clinica-dermaesthetics/">su caso</a></span></div>
     </div>
   </section>
@@ -2682,7 +2686,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)$$('video.c
 function fillSlots(root){
   $$('.slotv:not(.on):not(.chk)',root||document).forEach(el=>{
     el.classList.add('chk');const src=el.dataset.src;
-    const put=()=>{el.classList.add('on');const box=el.querySelector('.frame')||el;box.innerHTML=`<video src="${src}" controls playsinline preload="metadata"></video>`};
+    const put=()=>{el.classList.add('on');const box=el.querySelector('.frame')||el;const p=el.dataset.poster;box.innerHTML=`<video src="${src}"${p?` poster="${p}"`:''} controls playsinline preload="metadata"></video>`};
     fetch(src,{method:'HEAD',cache:'no-store'}).then(r=>{if(r.ok)return put();if(r.status===405)return fetch(src,{headers:{Range:'bytes=0-1'},cache:'no-store'}).then(g=>{if(g.ok)put()})}).catch(()=>{});
   });
 }

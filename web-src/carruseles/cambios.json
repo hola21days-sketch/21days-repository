@@ -1,0 +1,366 @@
+{
+  "_nota": "Qué cifra va en cada diapositiva. caja = dónde está el número viejo (x0, y0, x1, y1 en píxeles de 720×900). texto usa las cifras de seguidores.json: {ig} 8.378, {igraw} 8378, {igc} 10,5, {crece} 7.500, {veces} 9, {tiktok} 1.900. Lo usa parchear_carruseles.py.",
+  "diapositivas": {
+    "mims/01_portada": {
+      "cliente": "mims",
+      "cambios": [
+        {
+          "caja": [
+            50,
+            134,
+            449,
+            239
+          ],
+          "texto": "+{crece}",
+          "fuente": "InterDisplay-Black",
+          "viejo": "+6.500"
+        },
+        {
+          "caja": [
+            216,
+            664,
+            340,
+            702
+          ],
+          "texto": "{ig}",
+          "fuente": "InterDisplay-ExtraBold",
+          "viejo": "7.575"
+        }
+      ],
+      "hecho": "+7.500|8.378"
+    },
+    "mims/07_antes-ahora": {
+      "cliente": "mims",
+      "cambios": [
+        {
+          "caja": [
+            300,
+            651,
+            337,
+            664
+          ],
+          "texto": "{igraw}",
+          "fuente": "Inter-Bold",
+          "margen": 2,
+          "viejo": "7575"
+        },
+        {
+          "caja": [
+            569,
+            528,
+            588,
+            555
+          ],
+          "texto": "{veces}",
+          "fuente": "InterDisplay-ExtraBold",
+          "margen": 2,
+          "viejo": "8",
+          "ventana": [
+            522,
+            512,
+            612,
+            578
+          ],
+          "insignia": true
+        }
+      ],
+      "hecho": "8378|9"
+    },
+    "mims/08_resultados": {
+      "cliente": "mims",
+      "cambios": [
+        {
+          "caja": [
+            130,
+            375,
+            224,
+            407
+          ],
+          "texto": "{crece}",
+          "fuente": "Inter-Medium",
+          "viejo": "6.500",
+          "ventana": [
+            20,
+            368,
+            700,
+            418
+          ]
+        },
+        {
+          "caja": [
+            187,
+            441,
+            280,
+            472
+          ],
+          "texto": "{tiktok}",
+          "fuente": "Inter-Medium",
+          "viejo": "1.000",
+          "ventana": [
+            60,
+            436,
+            660,
+            480
+          ]
+        }
+      ],
+      "hecho": "7.500|1.900"
+    },
+    "clinica-dermaesthetics/01_portada": {
+      "cliente": "clinica-dermaesthetics",
+      "cambios": [
+        {
+          "caja": [
+            238,
+            663,
+            323,
+            705
+          ],
+          "alto": 35,
+          "texto": "{igc}",
+          "fuente": "InterDisplay-ExtraBold",
+          "viejo": "10,3"
+        }
+      ],
+      "hecho": "10,5"
+    },
+    "clinica-dermaesthetics/06_antes-ahora": {
+      "cliente": "clinica-dermaesthetics",
+      "cambios": [
+        {
+          "caja": [
+            300,
+            652,
+            331,
+            666
+          ],
+          "alto": 12,
+          "texto": "{igc}",
+          "fuente": "Inter-Bold",
+          "margen": 2,
+          "viejo": "10,3"
+        }
+      ],
+      "hecho": "10,5"
+    },
+    "clinica-dermaesthetics/07_resultados": {
+      "cliente": "clinica-dermaesthetics",
+      "cambios": [
+        {
+          "caja": [
+            280,
+            376,
+            358,
+            415
+          ],
+          "alto": 34,
+          "texto": "{igc}",
+          "fuente": "Inter-Medium",
+          "viejo": "10,3",
+          "ventana": [
+            40,
+            368,
+            700,
+            422
+          ]
+        }
+      ],
+      "hecho": "10,5"
+    },
+    "la-tremenda/01_portada": {
+      "cliente": "la-tremenda",
+      "cambios": [
+        {
+          "caja": [
+            214,
+            663,
+            331,
+            702
+          ],
+          "texto": "{ig}",
+          "fuente": "InterDisplay-ExtraBold",
+          "viejo": "3.311"
+        }
+      ],
+      "hecho": "3.473"
+    },
+    "la-tremenda/06_antes-ahora": {
+      "cliente": "la-tremenda",
+      "cambios": [
+        {
+          "caja": [
+            300,
+            652,
+            333,
+            664
+          ],
+          "texto": "{igraw}",
+          "fuente": "Inter-Bold",
+          "margen": 2,
+          "viejo": "3311"
+        },
+        {
+          "caja": [
+            570,
+            529,
+            608,
+            556
+          ],
+          "texto": "{veces}",
+          "fuente": "InterDisplay-ExtraBold",
+          "margen": 2,
+          "viejo": "16",
+          "ventana": [
+            498,
+            511,
+            630,
+            577
+          ],
+          "insignia": true
+        }
+      ],
+      "hecho": "3473|17"
+    },
+    "la-tremenda/07_resultados": {
+      "cliente": "la-tremenda",
+      "cambios": [
+        {
+          "caja": [
+            281,
+            442,
+            378,
+            475
+          ],
+          "texto": "{ig}",
+          "fuente": "Inter-Medium",
+          "viejo": "3.311",
+          "ventana": [
+            80,
+            436,
+            640,
+            485
+          ]
+        }
+      ],
+      "hecho": "3.473"
+    },
+    "moss/01_portada": {
+      "cliente": "moss",
+      "cambios": [
+        {
+          "caja": [
+            167,
+            663,
+            292,
+            702
+          ],
+          "texto": "{ig}",
+          "fuente": "InterDisplay-ExtraBold",
+          "viejo": "3.663"
+        }
+      ],
+      "hecho": "3.703"
+    },
+    "moss/07_antes-ahora": {
+      "cliente": "moss",
+      "cambios": [
+        {
+          "caja": [
+            300,
+            667,
+            339,
+            680
+          ],
+          "texto": "{igraw}",
+          "fuente": "Inter-Bold",
+          "margen": 2,
+          "viejo": "3663"
+        },
+        {
+          "caja": [
+            535,
+            545,
+            618,
+            570
+          ],
+          "texto": "{ig}",
+          "fuente": "InterDisplay-ExtraBold",
+          "margen": 1,
+          "viejo": "3.663",
+          "ventana": [
+            478,
+            527,
+            640,
+            592
+          ],
+          "insignia": true
+        }
+      ],
+      "hecho": "3703|3.703"
+    },
+    "moss/08_resultados": {
+      "cliente": "moss",
+      "cambios": [
+        {
+          "caja": [
+            258,
+            442,
+            362,
+            475
+          ],
+          "texto": "{ig}",
+          "fuente": "Inter-Medium",
+          "viejo": "3.663",
+          "ventana": [
+            100,
+            436,
+            620,
+            487
+          ]
+        }
+      ],
+      "hecho": "3.703"
+    },
+    "pilates/06_antes-ahora": {
+      "cliente": "pilates-and-co",
+      "cambios": [
+        {
+          "caja": [
+            300,
+            651,
+            340,
+            664
+          ],
+          "texto": "{igraw}",
+          "fuente": "Inter-Bold",
+          "margen": 2,
+          "viejo": "4409"
+        }
+      ],
+      "hecho": "5289"
+    },
+    "pilates/07_resultados": {
+      "cliente": "pilates-and-co",
+      "cambios": [
+        {
+          "caja": [
+            131,
+            507,
+            233,
+            541
+          ],
+          "texto": "1.400",
+          "fuente": "Inter-Medium",
+          "viejo": "1.300",
+          "ventana": [
+            20,
+            500,
+            700,
+            550
+          ]
+        }
+      ],
+      "hecho": "1.400"
+    }
+  }
+}

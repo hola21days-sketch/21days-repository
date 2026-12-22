@@ -531,6 +531,11 @@ def main():
         print("⚠ " + av)
     print(f"{cambiados} archivos cambiados." if cambiados else "Nada que cambiar.")
 
+    # las cifras dentro de las diapositivas de los carruseles (fotos y vídeos)
+    import subprocess, sys
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                 "parchear_carruseles.py")], check=False)
+
 
 if __name__ == "__main__":
     main()

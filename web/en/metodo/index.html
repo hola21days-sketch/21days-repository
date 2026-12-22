@@ -1313,6 +1313,7 @@ footer{background:var(--dark);color:#fff;overflow:hidden}
 .office-team{margin-top:0}
 .team-top{margin:28px 0 24px}
 .team-row small{display:block;margin-top:4px;font-size:13px;line-height:1.45;color:var(--ink-2)}
+.person p.bio{font-size:15px;line-height:1.6;max-width:62ch}.person .role{font-size:14px}@media (max-width:700px){.person p.bio{font-size:14.5px;max-width:none}}
 </style>
 
 <div class="loader" id="loader" aria-hidden="true"><div class="loader-in"><b><i>21</i>DAYS</b><span class="bar"><i id="loadBar"></i></span><small id="loadPct">0%</small></div></div>
@@ -1804,7 +1805,7 @@ footer{background:var(--dark);color:#fff;overflow:hidden}
       </div>
       <div class="team">
         <div class="team-head"><h3 class="h3">The team</h3><p>A young, permanent team from Mataró. The people who start your project are the ones who carry it on.</p></div>
-        <div class="team-video team-top"><video data-src="equipo/equipo.mp4" poster="equipo/equipo.jpg" muted loop playsinline preload="none" aria-label="Video of the 21DAYS team: first all together, then each of us working at the office"></video></div>
+        <div class="team-video team-top"><video data-src="equipo/equipo.mp4" data-src4k="equipo/equipo-4k.mp4" poster="equipo/equipo.jpg" muted loop playsinline preload="none" aria-label="Video of the 21DAYS team: first all together, then each of us working at the office"></video></div>
         <ul class="team-row"><li><figure><img data-src="equipo/adri-2026.jpg" alt="Adrià Dorca Gimeno, co-founder and CEO of 21DAYS"></figure><em>CEO</em><b>Adrià Dorca Gimeno</b><span>Strategy, scripts, advertising and AI</span><small>Decides what to say and how to get it to the people who buy. He writes the scripts, runs the advertising and builds each client's AI automations.</small></li><li><figure><img data-src="equipo/aina-2026.jpg" alt="Aina Viciano Garcia, co-founder and CEO of 21DAYS"></figure><em>CEO</em><b>Aina Viciano Garcia</b><span>Creative direction and web design</span><small>Gives every brand its own look, from the first video to the website. She directs the style of every shoot and designs clients' websites.</small></li><li><figure><img data-src="equipo/lidia-2026.jpg" alt="Lidia Rodríguez, content creator at 21DAYS"></figure><em>Content creator</em><b>Lidia Rodríguez</b><span>Video filming and editing</span><small>Films at each client's business and edits every piece until it is ready to post. She makes sure every video hooks from the very first second.</small></li><li><figure><img data-src="equipo/marina-2026.jpg" alt="Marina Rodríguez, content creator at 21DAYS"></figure><em>Content creator</em><b>Marina Rodríguez</b><span>Video filming and editing</span><small>Captures the best of each business on camera and turns it into videos with pace and detail. She handles filming and editing from start to finish.</small></li></ul>
       </div>
     </div>
@@ -1827,7 +1828,7 @@ footer{background:var(--dark);color:#fff;overflow:hidden}
     <h1>The 21DAYS studio.</h1>
     <p class="lede">An office in Mataró where its clients’ videos are planned, edited and scheduled. The door is open: come and meet the team.</p>
   </div>
-  <section class="wrap" style="padding-bottom:clamp(64px,9vw,128px)"><div class="team-video office-team"><video data-src="equipo/equipo.mp4" poster="equipo/equipo.jpg" muted loop playsinline preload="none" aria-label="Video of the 21DAYS team working at the Mataró office"></video></div></section>
+  <section class="wrap" style="padding-bottom:clamp(64px,9vw,128px)"><div class="team-video office-team"><video data-src="equipo/equipo.mp4" data-src4k="equipo/equipo-4k.mp4" poster="equipo/equipo.jpg" muted loop playsinline preload="none" aria-label="Video of the 21DAYS team working at the Mataró office"></video></div></section>
   <section class="block" style="background:var(--white)">
     <div class="wrap where">
       <div>
@@ -2727,7 +2728,7 @@ function fillSlots(root){
 }
 fillSlots();
 // Vídeo del equipo: se carga y se reproduce solo cuando se ve en pantalla
-(function(){const vs=document.querySelectorAll('.team-video video[data-src]');if(!vs.length||!('IntersectionObserver' in window))return;const calma=matchMedia('(prefers-reduced-motion: reduce)').matches;const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.getAttribute('src'))v.src=v.dataset.src;if(!calma)v.play().catch(()=>{})}else if(v.getAttribute('src'))v.pause()}),{rootMargin:'200px'});vs.forEach(v=>{if(calma)v.controls=true;io.observe(v)})})();
+(function(){const vs=document.querySelectorAll('.team-video video[data-src]');if(!vs.length||!('IntersectionObserver' in window))return;const calma=matchMedia('(prefers-reduced-motion: reduce)').matches;const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.getAttribute('src'))v.src=(v.dataset.src4k&&matchMedia('(min-width:1100px)').matches&&!(navigator.connection&&navigator.connection.saveData))?v.dataset.src4k:v.dataset.src;if(!calma)v.play().catch(()=>{})}else if(v.getAttribute('src'))v.pause()}),{rootMargin:'200px'});vs.forEach(v=>{if(calma)v.controls=true;io.observe(v)})})();
 // El reproductor del proceso aparece solo cuando proceso.mp4 está subido
 function checkProceso(root){
   const sec=$('.cs-proc',root); if(!sec) return;

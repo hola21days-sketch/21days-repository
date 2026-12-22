@@ -58,8 +58,8 @@ def compacto(n):
 
 def formas_numero(n, es_compacto=False):
     if es_compacto:
-        return list(dict.fromkeys(compacto(n)))
-    return list(dict.fromkeys([miles(n, "."), miles(n, ",")]))
+        return list(compacto(n))
+    return [miles(n, "."), miles(n, ",")]
 
 
 def formas_fecha(f):
@@ -76,6 +76,54 @@ def formas_fecha(f):
 def patron(token):
     fin = r"(?![\w])" if token[-1].isalpha() else r"(?![\d]|[.,]\d)"
     return re.compile(r"(?<![\d.,])" + re.escape(token) + fin)
+
+
+def _dec(x, n, sep):
+    t = f"{x:.{n}f}"
+    return t.replace(".", sep)
+
+
+def estilo(n, nombre, paso=1):
+    """Devuelve (castellano/catalán, inglés) de un número con el estilo que usa la web."""
+    if nombre == "miles":            # 1.326 / 1,326 (redondeado hacia abajo al paso)
+        v = n // paso * paso
+        return miles(v, "."), miles(v, ",")
+    if nombre == "mil":              # 167 mil / 167K, 65,4 mil / 65.4K, 4,4 M / 4.4M (hacia abajo)
+        if n >= 1_000_000:
+            v = n // 100_000 / 10
+            return _dec(v, 1, ",").replace(",0", "") + " M", _dec(v, 1, ".").replace(".0", "") + "M"
+        if n >= 100_000:
+            return f"{n // 1000} mil", f"{n // 1000}K"
+        v = n // 100 / 10
+        return _dec(v, 1, ",").replace(",0", "") + " mil", _dec(v, 1, ".").replace(".0", "") + "K"
+    if nombre == "corto":            # como la función corto() de la web: 4,48 M · 171 mil · 92,9 mil
+        if n >= 1_000_000:
+            v = n // 10_000 / 100
+            return _dec(v, 2, ",") + " M", _dec(v, 2, ".") + "M"
+        if n >= 100_000:
+            return f"{n // 1000} mil", f"{n // 1000}K"
+        v = n // 100 / 10
+        return _dec(v, 1, ",") + " mil", _dec(v, 1, ".") + "K"
+    if nombre == "K":                # vídeos más vistos: 3,36 M · 140 K · 54,6 K (redondeado)
+        if n >= 999_500:
+            v = round(n / 1_000_000, 2)
+            return _dec(v, 2, ",") + " M", _dec(v, 2, ".") + "M"
+        if n >= 99_950:
+            return f"{round(n / 1000)} K", f"{round(n / 1000)}K"
+        v = round(n / 1000, 1)
+        return _dec(v, 1, ",").replace(",0", "") + " K", _dec(v, 1, ".").replace(".0", "") + "K"
+    if nombre == "veces":            # ×16 / ×6,5 (paso = decimales)
+        if paso:
+            v = int(n * 10 ** paso) / 10 ** paso
+            return "×" + _dec(v, paso, ","), "×" + _dec(v, paso, ".")
+        return f"×{int(n)}", f"×{int(n)}"
+    raise ValueError(nombre)
+
+
+def tokens(n, forma):
+    es, en = estilo(n, forma["estilo"], forma.get("paso", 1))
+    plantillas = forma.get("plantillas") or ["{es}", "{en}"]
+    return [p.format(es=es, en=en) for p in plantillas]
 
 
 # ── archivos ─────────────────────────────────────────────────────────────
@@ -107,19 +155,25 @@ def cambiar(textos, viejo, nuevo):
         textos[ruta] = p.sub(nuevo, t)
 
 
-def intentar_cambio(textos, pares, quien, avisos):
-    """Cambia cada viejo→nuevo solo si es seguro: el viejo está y el nuevo no aparece aún."""
-    pares = [(v, n) for v, n in pares if v != n]
+def intentar_cambio(textos, pares, quien, avisos, estricto=True):
+    """Cambia cada viejo→nuevo solo si es seguro: el nuevo no puede salir ya en la web
+    por otro motivo. Con estricto, además todos los viejos tienen que estar.
+    Devuelve True (cambiado), False (no se ha tocado por seguridad) o None (nada que cambiar)."""
+    pares = list(dict.fromkeys((v, n) for v, n in pares if v != n))
     if not pares:
-        return True
-    for viejo, nuevo in pares:
-        if contar(textos, viejo) == 0:
-            avisos.append(f"{quien}: no encuentro «{viejo}» en la web, no lo toco.")
-            return False
+        return None
+    presentes = [(v, n) for v, n in pares if contar(textos, v) > 0]
+    if estricto and len(presentes) < len(pares):
+        falta = next(v for v, n in pares if (v, n) not in presentes)
+        avisos.append(f"{quien}: no encuentro «{falta}» en la web, no lo toco.")
+        return False
+    if not presentes:
+        return None
+    for viejo, nuevo in presentes:
         if contar(textos, nuevo) > 0:
             avisos.append(f"{quien}: «{nuevo}» ya sale en la web por otro motivo, no lo toco.")
             return False
-    for viejo, nuevo in pares:
+    for viejo, nuevo in presentes:
         cambiar(textos, viejo, nuevo)
     return True
 
@@ -143,6 +197,38 @@ def leer_metricool(ruta):
             return None if v in (None, "") else int(float(v))
         dias[dia] = (num(fila[i_ig]), num(fila[i_tt]) if i_tt is not None else None)
     return dias
+
+
+def id_video(url):
+    m = re.search(r"instagram\.com/(?:reel|p)/([\w-]+)", url) or re.search(r"/video/(\d+)", url)
+    return m.group(1) if m else None
+
+
+def leer_videos(ruta, red):
+    """Lista de vídeos de un archivo de Metricool (reels de Instagram o vídeos de TikTok)."""
+    with open(ruta, encoding="utf-8") as fh:
+        datos = json.load(fh)
+    if isinstance(datos, dict) and "headers" not in datos and "result" in datos:
+        datos = datos["result"]
+    if isinstance(datos, str):
+        datos = json.loads(datos)
+    cols = datos["headers"][0]["columns"]
+    if red == "ig":
+        campos = {"fecha": "IGRE01", "url": "IGRE06", "views": "IGRE23", "likes": "IGRE10", "comments": "IGRE07"}
+    else:
+        campos = {"fecha": "TKPO01", "url": "TKPO03", "views": "TKPO07", "likes": "TKPO08", "comments": "TKPO09"}
+    idx = {k: cols.index(v) for k, v in campos.items() if v in cols}
+    videos = []
+    for fila in datos["rows"]:
+        url = fila[idx["url"]].split("?")[0]
+        d = fila[idx["fecha"]]
+        v = {"red": red, "url": url, "id": id_video(url), "fecha": date(int(d[:4]), int(d[4:6]), int(d[6:8]))}
+        for k in ("views", "likes", "comments"):
+            if k in idx and fila[idx[k]] not in (None, ""):
+                v[k] = int(float(fila[idx[k]]))
+        if v["id"] and "views" in v:
+            videos.append(v)
+    return videos
 
 
 def ultimo(dias, campo, desde=None, hasta=None):
@@ -199,6 +285,34 @@ def ampliar_grafica(texto, slug, meses_nuevos, ig_nuevos, tt_nuevos):
     return texto[:ini] + trozo + texto[fin:], True
 
 
+def segmento(texto, slug):
+    ini = texto.find('{slug:"%s"' % slug)
+    if ini < 0:
+        return None, None
+    fin = texto.find("{slug:", ini + 5)
+    return ini, (len(texto) if fin < 0 else fin)
+
+
+def poner_tops(texto, slug, mejores):
+    ini, fin = segmento(texto, slug)
+    if ini is None:
+        return texto
+    trozo = texto[ini:fin]
+    m_meses = re.search(r"meses:\[([^\]]*)\]", trozo)
+    m_tops = re.search(r"tops:\[\[.*?\]\]", trozo)
+    if not (m_meses and m_tops):
+        return texto
+    leng = idioma(re.findall(r'"([^"]*)"', m_meses.group(1)))
+    filas = []
+    for v in mejores:
+        es, en = estilo(v["views"], "K")
+        d = v["fecha"]
+        etiqueta = f'{"Reel" if v["red"] == "ig" else "TikTok"}, {d.day} {CORTOS[leng][d.month - 1]} {d.year}'
+        filas.append('["%s","%s","%s"]' % (en if leng == "en" else es, etiqueta, v["url"]))
+    trozo = trozo.replace(m_tops.group(0), "tops:[" + ",".join(filas) + "]", 1)
+    return texto[:ini] + trozo + texto[fin:]
+
+
 # ── principal ────────────────────────────────────────────────────────────
 def main():
     if len(sys.argv) < 2:
@@ -221,6 +335,16 @@ def main():
             continue
         datos[slug] = leer_metricool(ruta)
 
+    # Vídeos de Metricool: <nombre>_reels.json (Instagram) y <nombre>_tiktok.json
+    videos_de, todos_videos = {}, {}
+    for f in sorted(os.listdir(carpeta)):
+        m = re.match(r"(.+)_(reels|tiktok)\.json$", f)
+        if m:
+            lista = leer_videos(os.path.join(carpeta, f), "ig" if m.group(2) == "reels" else "tt")
+            videos_de.setdefault(m.group(1), []).extend(lista)
+            todos_videos.update({v["id"]: v for v in lista})
+    actualizados = set()
+
     # 1. Seguidores de hoy y crecimiento
     for slug, c in conf["clientes"].items():
         if slug not in datos:
@@ -240,12 +364,13 @@ def main():
                 pares += list(zip(formas_numero(k["valor"]), formas_numero(crece_nuevo)))
             else:
                 crece_nuevo = None
-        if intentar_cambio(textos, pares, slug, avisos):
+        if intentar_cambio(textos, pares, slug, avisos) is not False:
             antes = c["ig"]
             c["ig"] = ig
             if crece_nuevo is not None:
                 c["crece"]["valor"] = crece_nuevo
             fechas_datos.append(dia)
+            actualizados.add(slug)
             if antes != ig:
                 hechos.append(f"{slug}: {antes} → {ig} seguidores en Instagram"
                               + (f" (+{crece_nuevo} con 21DAYS)" if crece_nuevo else ""))
@@ -257,7 +382,7 @@ def main():
         nueva = min(fechas_datos)
         vieja = date.fromisoformat(conf["fecha"])
         if nueva > vieja:
-            if intentar_cambio(textos, list(zip(formas_fecha(vieja), formas_fecha(nueva))), "fecha", avisos):
+            if intentar_cambio(textos, list(zip(formas_fecha(vieja), formas_fecha(nueva))), "fecha", avisos, False):
                 conf["fecha"] = nueva.isoformat()
                 hechos.append(f"fecha de los datos: {vieja.isoformat()} → {nueva.isoformat()}")
     elif not todos_bien:
@@ -294,6 +419,100 @@ def main():
                     textos[ruta], _ = ampliar_grafica(textos[ruta], slug, meses, ig_v, tt_v)
             conf["grafica_ultimo_mes"] = "%d-%02d" % meses[-1]
             hechos.append("gráficas: añadido " + ", ".join(CORTOS["es"][mm - 1] + f" {y}" for y, mm in meses))
+
+    # 4. Veces que se han multiplicado los seguidores (×9, ×7,3...)
+    for k in conf.get("veces", []):
+        slug = k["cliente"]
+        if slug not in actualizados:
+            continue
+        forma = {"estilo": "veces", "paso": k.get("decimales", 0)}
+        nuevo = conf["clientes"][slug]["ig"] / k["antes"]
+        r = intentar_cambio(textos, list(zip(tokens(k["valor"], forma), tokens(nuevo, forma))), slug + " (×)", avisos, False)
+        if r:
+            hechos.append(f"{slug}: {tokens(k['valor'], forma)[0]} → {tokens(nuevo, forma)[0]} seguidores")
+        if r is not False:
+            k["valor"] = tokens(nuevo, forma)[1][1:]
+            k["valor"] = float(k["valor"]) if "." in k["valor"] else int(k["valor"])
+
+    # 5. Seguidores de TikTok
+    for k in conf.get("tiktok", []):
+        slug = k["cliente"]
+        if slug not in datos:
+            continue
+        _, tt = ultimo(datos[slug], 1)
+        if tt is None:
+            continue
+        forma = {"estilo": "miles", "paso": k.get("paso", 1), "plantillas": k.get("plantillas")}
+        r = intentar_cambio(textos, list(zip(tokens(k["valor"], forma), tokens(tt, forma))), slug + " (TikTok)", avisos, False)
+        if r:
+            hechos.append(f"{slug}: TikTok {tokens(k['valor'], forma)[0]} → {tokens(tt, forma)[0]}")
+        if r is not False:
+            k["valor"] = tt // forma["paso"] * forma["paso"]
+
+    # 6. Cifras de vídeos concretos. Solo suben: algunas salen del contador público,
+    #    que da más que Metricool, y no queremos bajarlas.
+    for vdef in conf.get("videos", []):
+        v = todos_videos.get(vdef["id"])
+        if not v:
+            avisos.append(f"{vdef['nombre']}: Metricool no trae este vídeo, no lo toco.")
+            continue
+        # Todas las formas de un mismo vídeo se cambian a la vez: dos formas
+        # (p. ej. «167 mil» y «171 mil») pueden acabar en el mismo número nuevo.
+        suben = [(f, v.get(f["campo"])) for f in vdef["formas"]
+                 if v.get(f["campo"]) is not None and v.get(f["campo"]) > f["valor"]]
+        if not suben:
+            continue
+        pares = [p for f, n in suben for p in zip(tokens(f["valor"], f), tokens(n, f))]
+        r = intentar_cambio(textos, pares, vdef["nombre"], avisos, False)
+        if r:
+            cambios = dict.fromkeys(f"{tokens(f['valor'], f)[0]} → {tokens(n, f)[0]}" for f, n in suben
+                                    if tokens(f["valor"], f) != tokens(n, f))
+            hechos.append(f"{vdef['nombre']}: " + ", ".join(cambios))
+        if r is not False:
+            for f, n in suben:
+                f["valor"] = n
+
+    # 7. Lista «Reels que funcionan»: visualizaciones, me gusta y comentarios (solo suben)
+    hoy_txt = date.today().strftime("%d/%m/%Y")
+    p_reel = re.compile(r'\["([\w-]+)","(@[^"]+)",(\d+),(\d+|null),(\d+),"([^"]+)"(?:,"([^"]*)")?\]')
+    reels_cambiados = set()
+
+    def nuevo_reel(m):
+        if m.group(7) == "ig+tt":
+            return m.group(0)
+        v = todos_videos.get(id_video(m.group(6)))
+        if not v:
+            return m.group(0)
+        vi, li, co = int(m.group(3)), m.group(4), int(m.group(5))
+        nv, nc = max(vi, v.get("views", 0)), max(co, v.get("comments", 0))
+        nl = li if li == "null" else str(max(int(li), v.get("likes", 0)))
+        if (nv, nl, nc) == (vi, li, co):
+            return m.group(0)
+        reels_cambiados.add(m.group(2))
+        return f'["{m.group(1)}","{m.group(2)}",{nv},{nl},{nc},"{m.group(6)}","{hoy_txt}"]'
+
+    for ruta, t in textos.items():
+        a = t.find("const REELS = [")
+        if a < 0:
+            continue
+        b = t.find("].sort", a)
+        textos[ruta] = t[:a] + p_reel.sub(nuevo_reel, t[a:b]) + t[b:]
+    if reels_cambiados:
+        hechos.append("lista de reels: " + ", ".join(sorted(reels_cambiados)))
+
+    # 8. Los 3 vídeos más vistos de cada caso (Instagram + TikTok, según Metricool)
+    for slug in conf.get("tops", []):
+        lista = videos_de.get(slug, [])
+        if len(lista) < 3:
+            avisos.append(f"{slug}: no hay vídeos de Metricool, dejo sus más vistos como estaban.")
+            continue
+        mejores = sorted(lista, key=lambda v: -v["views"])[:3]
+        antes = dict(textos)
+        for ruta in textos:
+            if '{slug:"%s"' % slug in textos[ruta]:
+                textos[ruta] = poner_tops(textos[ruta], slug, mejores)
+        if textos != antes:
+            hechos.append(f"{slug}: vídeos más vistos → " + ", ".join(estilo(v["views"], "K")[0] for v in mejores))
 
     # Guardar
     cambiados = 0

@@ -1,5 +1,5 @@
 {
-  "_nota": "Lo que la web muestra ahora mismo. Lo mantiene actualizar_seguidores.py: no editar a mano salvo para corregir.",
+  "_nota": "Lo que la web muestra ahora mismo. Lo mantiene actualizar_seguidores.py: no editar a mano salvo para corregir o añadir cifras nuevas.",
   "fecha": "2026-12-21",
   "clientes": {
     "mims": {
@@ -34,5 +34,141 @@
       "ig": 5289
     }
   },
-  "grafica_ultimo_mes": "2026-11"
+  "grafica_ultimo_mes": "2026-11",
+  "veces": [
+    {
+      "cliente": "pilates-and-co",
+      "antes": 1100,
+      "valor": 4
+    },
+    {
+      "cliente": "mims",
+      "antes": 877,
+      "valor": 9
+    },
+    {
+      "cliente": "la-tremenda",
+      "antes": 200,
+      "valor": 17
+    },
+    {
+      "cliente": "moss",
+      "antes": 21,
+      "valor": 176
+    },
+    {
+      "cliente": "mims",
+      "antes": 1133,
+      "decimales": 1,
+      "valor": 7.3
+    }
+  ],
+  "tiktok": [
+    {
+      "cliente": "mims",
+      "valor": 1900,
+      "paso": 100,
+      "plantillas": [
+        "+ de {es}",
+        "{en}+"
+      ]
+    }
+  ],
+  "videos": [
+    {
+      "nombre": "Pilates & Co · reel de Gyrotonic",
+      "cliente": "pilates-and-co",
+      "id": "Dd67zU6Eqtl",
+      "formas": [
+        {
+          "campo": "views",
+          "estilo": "K",
+          "valor": 176605
+        },
+        {
+          "campo": "views",
+          "estilo": "mil",
+          "valor": 176605
+        },
+        {
+          "campo": "views",
+          "estilo": "corto",
+          "valor": 176605
+        },
+        {
+          "campo": "views",
+          "estilo": "miles",
+          "paso": 1000,
+          "valor": 176605
+        },
+        {
+          "campo": "comments",
+          "estilo": "miles",
+          "valor": 1425
+        },
+        {
+          "campo": "comments",
+          "estilo": "miles",
+          "paso": 100,
+          "valor": 1425
+        }
+      ]
+    },
+    {
+      "nombre": "MOSS · reel más visto",
+      "cliente": "moss",
+      "id": "DXHPDWTitHS",
+      "formas": [
+        {
+          "campo": "views",
+          "estilo": "K",
+          "valor": 140499
+        }
+      ]
+    },
+    {
+      "nombre": "La Tremenda · reel más visto en Metricool",
+      "cliente": "la-tremenda",
+      "id": "DUWNUG3DX_h",
+      "formas": [
+        {
+          "campo": "views",
+          "estilo": "K",
+          "valor": 3357037
+        }
+      ]
+    },
+    {
+      "nombre": "La Tremenda · segundo reel más visto",
+      "cliente": "la-tremenda",
+      "id": "DX9TsVTgHQ4",
+      "formas": [
+        {
+          "campo": "views",
+          "estilo": "K",
+          "valor": 1184379
+        }
+      ]
+    },
+    {
+      "nombre": "Olympo Box · reel de la lista",
+      "cliente": "olympo",
+      "brand": 6978397,
+      "publicado": "2026-11-01",
+      "id": "DfNOlBljMHy",
+      "formas": [
+        {
+          "campo": "views",
+          "estilo": "corto",
+          "valor": 96732
+        }
+      ]
+    }
+  ],
+  "tops": [
+    "mims",
+    "moss",
+    "la-tremenda",
+    "pilates-and-co"
+  ]
 }

@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { formatTime } from "@/lib/format";
+import { formatTime, localDay } from "@/lib/format";
 import SalidaDelDia from "./SalidaDelDia";
-import type { Profile, Punch, PunchKind } from "@/lib/types";
+import type { Profile, Punch, PunchKind, WorkSession } from "@/lib/types";
 
 /** Estado en el que está la jornada de hoy, según el último fichaje. */
 type Estado = "fuera" | "dentro" | "pausa";
@@ -19,6 +19,18 @@ function estadoDe(punches: Punch[]): Estado {
 
 function comoReloj(minutos: number): string {
   return `${Math.floor(minutos / 60)}h ${String(minutos % 60).padStart(2, "0")}m`;
+}
+
+/** Los últimos seis meses, para elegir de cuál se descargan las horas. */
+function ultimosMeses(): { salto: number; texto: string }[] {
+  const hoy = new Date();
+  return Array.from({ length: 6 }, (_, i) => {
+    const d = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1);
+    return {
+      salto: i,
+      texto: `${d.toLocaleDateString("es-ES", { month: "long" })} ${d.getFullYear()}`,
+    };
+  });
 }
 
 const ETIQUETA: Record<Estado, string> = {
@@ -44,10 +56,20 @@ export default function Fichaje({ me, profiles, clients }: Props) {
   const [busy, setBusy] = useState<PunchKind | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const desdeHoy = useMemo(() => {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    return d.toISOString();
+  const [guardado, setGuardado] = useState<string | null>(null);
+  const [mes, setMes] = useState(0);
+  // El día se vuelve a mirar cada poco: con la pestaña abierta de un día para
+  // otro, se quedaba con la jornada de ayer ya cerrada y sus horas.
+  const [dia, setDia] = useState(() => localDay(new Date().toISOString()));
+
+  useEffect(() => {
+    const mirar = () => setDia(localDay(new Date().toISOString()));
+    const reloj = setInterval(mirar, 60_000);
+    document.addEventListener("visibilitychange", mirar);
+    return () => {
+      clearInterval(reloj);
+      document.removeEventListener("visibilitychange", mirar);
+    };
   }, []);
 
   const cargar = useCallback(async () => {
@@ -55,10 +77,10 @@ export default function Fichaje({ me, profiles, clients }: Props) {
       .from("time_punches")
       .select("*")
       .eq("profile_id", profileId)
-      .gte("at", desdeHoy)
+      .gte("at", new Date(`${dia}T00:00:00`).toISOString())
       .order("at");
     if (data) setPunches(data as Punch[]);
-  }, [supabase, profileId, desdeHoy]);
+  }, [supabase, profileId, dia]);
 
   useEffect(() => {
     void cargar();
@@ -66,20 +88,19 @@ export default function Fichaje({ me, profiles, clients }: Props) {
 
   /** Lo que llevas apuntado hoy, que es lo que de verdad cuenta la jornada. */
   const cargarHoras = useCallback(async () => {
-    const desde = new Date();
-    desde.setHours(0, 0, 0, 0);
     const { data } = await supabase
       .from("work_sessions")
       .select("started_at, ended_at")
       .eq("profile_id", profileId)
-      .gte("started_at", desde.toISOString());
-    const total = (data ?? []).reduce((a, s) => {
+      .gte("started_at", new Date(`${dia}T00:00:00`).toISOString());
+    if (!data) return;
+    const total = data.reduce((a, s) => {
       const ini = new Date(s.started_at as string).getTime();
       const fin = s.ended_at ? new Date(s.ended_at as string).getTime() : Date.now();
       return a + Math.max(0, (fin - ini) / 60000);
     }, 0);
     setMinutosDelDia(Math.round(total));
-  }, [supabase, profileId]);
+  }, [supabase, profileId, dia]);
 
   useEffect(() => {
     void cargarHoras();
@@ -97,29 +118,50 @@ export default function Fichaje({ me, profiles, clients }: Props) {
       .single();
     setBusy(null);
     if (error || !data) {
-      setError("No se ha podido fichar. Vuelve a intentarlo.");
+      setError("Las horas están guardadas, pero no se ha marcado la jornada como cerrada.");
       return;
     }
     setPunches((prev) => [...prev, data as Punch]);
   }
 
   /**
-   * Vuelca los fichajes a un libro de Excel con sus medias y su detalle.
-   * Trae lo que deje ver la base de datos: los tuyos, o los de todo el equipo
-   * si eres administrador. El generador se carga solo al pulsar.
+   * Vuelca a Excel las horas apuntadas de un mes: las tuyas, o las de todo el
+   * equipo si eres administrador. Salen de los partes y no de los fichajes,
+   * porque la entrada ya no se ficha y con solo la salida daban cero horas.
    */
   async function exportar() {
     setExportando(true);
     setError(null);
-    const { data } = await supabase.from("time_punches").select("*").order("at");
-    if (!data) {
-      setExportando(false);
-      setError("No se han podido leer los fichajes.");
-      return;
-    }
     try {
-      const { exportarFichajes } = await import("@/lib/excel/fichajes");
-      await exportarFichajes(data as Punch[], profiles, me.full_name);
+      const hoy = new Date();
+      const desde = new Date(hoy.getFullYear(), hoy.getMonth() - mes, 1);
+      const hasta = new Date(hoy.getFullYear(), hoy.getMonth() - mes + 1, 1);
+      const [horas, todos] = await Promise.all([
+        supabase
+          .from("work_sessions")
+          .select("*")
+          .gte("started_at", desde.toISOString())
+          .lt("started_at", hasta.toISOString())
+          .order("started_at"),
+        // Todos los clientes, también los que ya no salen en el listado.
+        supabase.from("clients").select("id, name"),
+      ]);
+      if (horas.error || todos.error) throw horas.error ?? todos.error;
+      const { exportarTiempos } = await import("@/lib/excel/tiempos");
+      await exportarTiempos({
+        sessions: (horas.data ?? []) as WorkSession[],
+        clientNames: Object.fromEntries((todos.data ?? []).map((c) => [c.id, c.name])),
+        profileById: Object.fromEntries(profiles.map((p) => [p.id, p])),
+        periodo: "mes",
+        textoPeriodo: ultimosMeses()[mes].texto,
+        desde,
+        hasta,
+        ahora: Date.now(),
+        generadoPor: me.full_name,
+      });
+    } catch (e) {
+      console.error("No se ha podido hacer el Excel:", e);
+      setError("No se ha podido descargar el Excel. Recarga la página y vuelve a probar.");
     } finally {
       setExportando(false);
     }
@@ -135,9 +177,12 @@ export default function Fichaje({ me, profiles, clients }: Props) {
           me={me}
           clients={clients}
           onCancelar={() => setDespidiendo(false)}
-          onConfirmar={async () => {
+          onConfirmar={async (diaGuardado, total) => {
             setDespidiendo(false);
-            await fichar("salida");
+            const [a, m, d] = diaGuardado.split("-");
+            setGuardado(`Guardado: ${comoReloj(total)} el ${d}/${m}/${a}`);
+            // Completar un día pasado no cierra la jornada de hoy.
+            if (diaGuardado === localDay(new Date().toISOString())) await fichar("salida");
             await cargarHoras();
           }}
         />
@@ -149,12 +194,17 @@ export default function Fichaje({ me, profiles, clients }: Props) {
       </div>
 
       {error && <div className="notice notice--error punch__error">{error}</div>}
+      {guardado && <div className="notice notice--ok punch__error">{guardado}</div>}
 
       <button
         type="button"
         className="btn btn--primary punch__salir"
         disabled={busy !== null}
-        onClick={() => setDespidiendo(true)}
+        onClick={() => {
+          setGuardado(null);
+          setError(null);
+          setDespidiendo(true);
+        }}
       >
         {busy ? "…" : "Terminar la jornada"}
       </button>
@@ -166,14 +216,26 @@ export default function Fichaje({ me, profiles, clients }: Props) {
         {ultimo && <span>salida · {formatTime(ultimo.at)}</span>}
       </div>
 
+      <select
+        className="input-inline punch__mes"
+        value={mes}
+        onChange={(e) => setMes(Number(e.target.value))}
+        aria-label="De qué mes se descargan las horas"
+      >
+        {ultimosMeses().map((m) => (
+          <option key={m.salto} value={m.salto}>
+            {m.texto}
+          </option>
+        ))}
+      </select>
       <button
         type="button"
         className="btn btn--ghost punch__export"
         onClick={() => void exportar()}
         disabled={exportando}
-        title="Descarga el informe de fichajes en Excel"
+        title="Descarga las horas de ese mes en Excel"
       >
-        {exportando ? "Preparando…" : "Descargar en Excel"}
+        {exportando ? "Preparando…" : "Descargar horas en Excel"}
       </button>
     </section>
   );

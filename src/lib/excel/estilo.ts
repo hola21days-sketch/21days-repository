@@ -231,6 +231,10 @@ export async function descargar(libro: import("exceljs").Workbook, nombre: strin
   const a = document.createElement("a");
   a.href = url;
   a.download = nombre;
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  // Safari lee el archivo un poco después del clic: si la dirección se borra en
+  // el acto, la descarga se cancela sin decir nada.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

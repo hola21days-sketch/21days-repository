@@ -152,6 +152,9 @@ export default function Informes({ clientNames, profileById, me }: Props) {
         ahora,
         generadoPor: me.full_name,
       });
+    } catch (e) {
+      console.error("No se ha podido hacer el Excel:", e);
+      alert("No se ha podido descargar el Excel. Recarga la página y vuelve a probar.");
     } finally {
       setExportando(false);
     }

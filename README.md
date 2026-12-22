@@ -175,11 +175,15 @@ usuario y datos persistentes.
   sola pregunta, *¿qué has hecho hoy?*, que se responde en tres gestos: eliges la tarea (Idear,
   Grabar, Editar, Programar, Report, Reunión), marcas los clientes —varios de una vez si hace
   falta— y das el rato. Lo que estuviera cronometrado aparece ya puesto, y cada línea se ajusta de
-  15 en 15 o se quita. Eso es lo que alimenta los informes.
+  15 en 15 o se quita, también después de guardada. Eso es lo que alimenta los informes. Arriba se
+  elige el **día**, para completar uno que se olvidó sin que las horas caigan en hoy. Lo elegido sin
+  pulsar *Añadir* también se guarda, y lo que quede sin guardar (un corte, una recarga) sale como
+  borrador la próxima vez que se abre en ese navegador.
 - **Informes de tiempo** *(solo administradores)* — semana o mes, con el total por cliente y fase
   (p. ej. *Editar de X: 4h 20m*), el total por persona y quién está trabajando en cada cosa en
   este momento.
-- **Informes en Excel** — *Descargar en Excel* en los informes de tiempo y en el panel de fichaje.
+- **Informes en Excel** — *Descargar en Excel* en los informes de tiempo y *Descargar horas en Excel* bajo la
+  jornada, donde se elige el mes: cada uno las suyas, y un administrador las de todo el equipo.
   No es un CSV pelado: es un libro con varias hojas, cabeceras de marca, barras dentro de las
   celdas, filtros y totales. El de tiempo trae *Resumen*, *Por persona* (media por día trabajado,
   media por día laborable y media de cada día de la semana), *Por cliente* (matriz cliente × fase

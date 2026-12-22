@@ -3389,3 +3389,16 @@ button.chip[aria-pressed="false"] { background: transparent; color: var(--ink-fa
   .silencio__menu { position: fixed; top: auto; bottom: 1rem; left: 1rem; right: 1rem; width: auto; }
   .silencio__boton.is-silenciado { height: 38px; }
 }
+
+/* El parte: elegir el día, lo recuperado sin guardar y el error a la vista */
+.parte__dia { display: flex; align-items: center; gap: 0.45rem; margin-top: 0.5rem; font-size: 0.8rem; color: var(--ink-muted); }
+.parte__recuperado, .parte__error { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.parte__recuperado { margin-bottom: 0.8rem; }
+.parte__error { margin: 0.6rem 1.1rem; }
+.parte__sin { display: block; font-size: 0.64rem; font-weight: 500; color: var(--amber); }
+.punch__mes { width: 100%; margin-top: 0.4rem; font-size: 0.76rem; }
+.parte__recuperado { background: var(--accent-soft); color: var(--accent-ink); }
+.parte__medias { margin-top: 1rem; }
+.parte__paso-cab { display: flex; gap: 0.55rem; align-items: flex-start; margin-bottom: 0.6rem; }
+.parte__paso-tit { margin: 0; font-size: 0.95rem; }
+.parte__paso-sub { margin: 0.2rem 0 0; font-size: 0.8rem; color: var(--ink-faint); line-height: 1.45; }

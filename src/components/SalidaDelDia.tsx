@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import Stamp from "./Stamp";
 import { createClient } from "@/lib/supabase/client";
-import { initialsOf, stampColor } from "@/lib/format";
+import { initialsOf, localDay, stampColor } from "@/lib/format";
 import type { Profile, WorkSession } from "@/lib/types";
 
 type ClienteBreve = { id: string; name: string };
@@ -29,12 +30,66 @@ type Linea = {
   minutos: number;
   /** Medido por el cronómetro (no se toca) o apuntado a mano al salir. */
   medido: boolean;
+  /** Si ya está en la base de datos: cuándo empieza y cuánto duraba. */
+  guardada?: { inicio: string; minutos: number };
 };
+
+type Aviso = { id: string; clientId: string | null; texto: string };
+
+/** Lo que está escrito y todavía no se ha guardado, de un día concreto. */
+type Borrador = {
+  nuevas: Linea[];
+  cambios: Record<string, number>;
+  quitadas: string[];
+  avisos: Aviso[];
+};
+
+const claveBorrador = (persona: string, dia: string) => `parte:${persona}:${dia}`;
+
+function leerBorrador(clave: string): Borrador | null {
+  try {
+    const crudo = localStorage.getItem(clave);
+    return crudo ? (JSON.parse(crudo) as Borrador) : null;
+  } catch {
+    return null;
+  }
+}
+
+function escribirBorrador(clave: string, b: Borrador | null) {
+  try {
+    if (b) localStorage.setItem(clave, JSON.stringify(b));
+    else localStorage.removeItem(clave);
+  } catch {
+    // Sin almacenamiento no hay borrador, pero el parte funciona igual.
+  }
+}
+
+/** Las cero horas de un día «2026-12-22», en la hora de quien lo mira. */
+function inicioDe(dia: string): Date {
+  const [a, m, d] = dia.split("-").map(Number);
+  return new Date(a, m - 1, d);
+}
+
+/**
+ * Dónde se coloca un rato apuntado a mano. Lo que cuenta es el día y la
+ * duración, así que nunca puede empezar el día de antes: diez horas apuntadas
+ * a las nueve de la mañana caían en ayer y desaparecían de hoy.
+ */
+function tramoDe(dia: string, minutos: number): { ini: Date; fin: Date } {
+  const cero = inicioDe(dia).getTime();
+  const esHoy = dia === localDay(new Date().toISOString());
+  const ini = new Date(
+    esHoy
+      ? Math.max(cero, Date.now() - minutos * 60000)
+      : cero + Math.max(0, Math.min(9 * 60, 24 * 60 - minutos)) * 60000,
+  );
+  return { ini, fin: new Date(ini.getTime() + minutos * 60000) };
+}
 
 type Props = {
   me: Profile;
   clients: ClienteBreve[];
-  onConfirmar: () => void;
+  onConfirmar: (dia: string, minutos: number) => void;
   onCancelar: () => void;
 };
 
@@ -51,11 +106,21 @@ function reloj(min: number): string {
  * ---------------------------------------------------------------------------
  * Se responde a una sola pregunta —qué has hecho hoy— en tres gestos: eliges
  * la tarea, marcas los clientes y das el rato. Lo que ya estaba cronometrado
- * aparece solo. Cada línea se puede tocar o quitar hasta que se guarda.
+ * aparece solo. Cada línea se puede tocar o quitar, también después de guardada
+ * y también las de otro día. Lo que se deja a medias se queda como borrador en
+ * este navegador, para que un corte no se lleve lo escrito.
  */
 export default function SalidaDelDia({ me, clients, onConfirmar, onCancelar }: Props) {
   const supabase = useMemo(() => createClient(), []);
+  const [hoy] = useState(() => localDay(new Date().toISOString()));
+  const [dia, setDia] = useState(hoy);
   const [lineas, setLineas] = useState<Linea[]>([]);
+  /** Las que ya estaban guardadas y se han quitado: se borran al guardar. */
+  const [quitadas, setQuitadas] = useState<string[]>([]);
+  /** De qué día es lo que hay en pantalla; vacío mientras carga o si falla. */
+  const [cargado, setCargado] = useState("");
+  const [recuperado, setRecuperado] = useState(false);
+  const [sinHoras, setSinHoras] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -67,7 +132,7 @@ export default function SalidaDelDia({ me, clients, onConfirmar, onCancelar }: P
 
   // Lo que queda a medias. No es una tarea: es el recado que uno se deja a sí
   // mismo y al equipo para que mañana nadie empiece a ciegas.
-  const [avisos, setAvisos] = useState<{ id: string; clientId: string | null; texto: string }[]>([]);
+  const [avisos, setAvisos] = useState<Aviso[]>([]);
   const [avisoTexto, setAvisoTexto] = useState("");
   const [avisoCliente, setAvisoCliente] = useState("");
 
@@ -76,38 +141,89 @@ export default function SalidaDelDia({ me, clients, onConfirmar, onCancelar }: P
     [clients],
   );
 
-  useEffect(() => {
-    void (async () => {
-      const desde = new Date();
-      desde.setHours(0, 0, 0, 0);
-      const { data } = await supabase
-        .from("work_sessions")
-        .select("*")
-        .eq("profile_id", me.id)
-        .gte("started_at", desde.toISOString());
-
-      const ahora = Date.now();
-      const agrupado = new Map<string, number>();
-      for (const s of (data ?? []) as WorkSession[]) {
-        const ini = new Date(s.started_at).getTime();
-        const fin = s.ended_at ? new Date(s.ended_at).getTime() : ahora;
-        const clave = `${s.client_id}|${s.column_label || "Otros"}`;
-        agrupado.set(clave, (agrupado.get(clave) ?? 0) + Math.max(0, (fin - ini) / 60000));
-      }
-
-      setLineas(
-        [...agrupado.entries()]
-          .sort((a, b) => b[1] - a[1])
-          .map(([clave, min], i) => {
-            const [clientId, f] = clave.split("|");
-            return { id: `medido-${i}`, clientId, fase: f, minutos: Math.round(min), medido: true };
-          }),
-      );
+  const cargar = useCallback(async () => {
+    setCargando(true);
+    setCargado("");
+    setError(null);
+    setSinHoras(false);
+    const desde = inicioDe(dia);
+    const hasta = inicioDe(dia);
+    hasta.setDate(hasta.getDate() + 1);
+    const { data, error: fallo } = await supabase
+      .from("work_sessions")
+      .select("*")
+      .eq("profile_id", me.id)
+      .gte("started_at", desde.toISOString())
+      .lt("started_at", hasta.toISOString())
+      .order("started_at");
+    if (fallo || !data) {
+      setLineas([]);
       setCargando(false);
-    })();
-  }, [supabase, me.id]);
+      setError("No se ha podido leer lo que ya tenías apuntado.");
+      return;
+    }
 
-  const total = lineas.reduce((a, l) => a + l.minutos, 0);
+    const borrador = leerBorrador(claveBorrador(me.id, dia));
+    const ahora = Date.now();
+    const guardadas = (data as WorkSession[]).map((s): Linea => {
+      const fin = s.ended_at ? new Date(s.ended_at).getTime() : ahora;
+      const min = Math.max(0, Math.round((fin - new Date(s.started_at).getTime()) / 60000));
+      return {
+        id: s.id,
+        clientId: s.client_id,
+        fase: s.column_label || "Otros",
+        minutos: borrador?.cambios[s.id] ?? min,
+        medido: !!s.card_id || !s.ended_at,
+        guardada: { inicio: s.started_at, minutos: min },
+      };
+    });
+    const ids = new Set(guardadas.map((l) => l.id));
+    // Un borrador cuya línea ya está guardada es de un guardado que sí llegó.
+    const nuevas = (borrador?.nuevas ?? []).filter((l) => !ids.has(l.id));
+    const fuera = (borrador?.quitadas ?? []).filter((id) => ids.has(id));
+
+    setLineas([...guardadas.filter((l) => !fuera.includes(l.id)), ...nuevas]);
+    setQuitadas(fuera);
+    setAvisos(borrador?.avisos ?? []);
+    setRecuperado(!!borrador);
+    setCargado(dia);
+    setCargando(false);
+  }, [supabase, me.id, dia]);
+
+  useEffect(() => {
+    void cargar();
+  }, [cargar]);
+
+  // Cada cambio sin guardar se queda en el navegador hasta que se guarda.
+  useEffect(() => {
+    if (cargado !== dia) return;
+    const nuevas = lineas.filter((l) => !l.guardada);
+    const cambios = Object.fromEntries(
+      lineas
+        .filter((l) => l.guardada && !l.medido && l.guardada.minutos !== l.minutos)
+        .map((l) => [l.id, l.minutos]),
+    );
+    const hay =
+      nuevas.length + quitadas.length + avisos.length + Object.keys(cambios).length > 0;
+    escribirBorrador(
+      claveBorrador(me.id, dia),
+      hay ? { nuevas, cambios, quitadas, avisos } : null,
+    );
+  }, [cargado, dia, me.id, lineas, quitadas, avisos]);
+
+  function descartar() {
+    escribirBorrador(claveBorrador(me.id, dia), null);
+    void cargar();
+  }
+
+  function quitar(l: Linea) {
+    setLineas((prev) => prev.filter((x) => x.id !== l.id));
+    if (l.guardada) setQuitadas((prev) => [...prev, l.id]);
+  }
+
+  /** Lo elegido abajo que aún no se ha pulsado «Añadir»: también se guarda. */
+  const pendiente = minutos > 0 ? elegidos.length * minutos : 0;
+  const total = lineas.reduce((a, l) => a + l.minutos, 0) + pendiente;
 
   const visibles = useMemo(() => {
     const q = busca.trim().toLowerCase();
@@ -120,21 +236,22 @@ export default function SalidaDelDia({ me, clients, onConfirmar, onCancelar }: P
     );
   }
 
+  /** La lista con lo elegido abajo ya dentro. */
+  function conLoElegido(): Linea[] {
+    if (minutos <= 0) return lineas;
+    let siguiente = [...lineas];
+    for (const clientId of elegidos) {
+      const ya = siguiente.find((l) => l.clientId === clientId && l.fase === fase && !l.medido);
+      siguiente = ya
+        ? siguiente.map((l) => (l === ya ? { ...l, minutos: l.minutos + minutos } : l))
+        : [...siguiente, { id: crypto.randomUUID(), clientId, fase, minutos, medido: false }];
+    }
+    return siguiente;
+  }
+
   function añadir() {
     if (elegidos.length === 0 || minutos <= 0) return;
-    setLineas((prev) => {
-      let siguiente = [...prev];
-      for (const clientId of elegidos) {
-        const ya = siguiente.find((l) => l.clientId === clientId && l.fase === fase && !l.medido);
-        siguiente = ya
-          ? siguiente.map((l) => (l === ya ? { ...l, minutos: l.minutos + minutos } : l))
-          : [
-              ...siguiente,
-              { id: `${clientId}-${fase}-${Date.now()}`, clientId, fase, minutos, medido: false },
-            ];
-      }
-      return siguiente;
-    });
+    setLineas(conLoElegido());
     setElegidos([]);
     setBusca("");
   }
@@ -144,7 +261,7 @@ export default function SalidaDelDia({ me, clients, onConfirmar, onCancelar }: P
     if (!t) return;
     setAvisos((prev) => [
       ...prev,
-      { id: `aviso-${Date.now()}`, clientId: avisoCliente || null, texto: t },
+      { id: crypto.randomUUID(), clientId: avisoCliente || null, texto: t },
     ]);
     setAvisoTexto("");
   }
@@ -152,62 +269,126 @@ export default function SalidaDelDia({ me, clients, onConfirmar, onCancelar }: P
   /**
    * Lo apuntado a mano se guarda como un tramo cerrado más, para que los
    * informes de tiempo salgan de un único sitio y no haya dos verdades.
+   *
+   * Cada línea lleva su identificador desde que se crea: si se corta la red a
+   * medias y se vuelve a pulsar, se escribe encima y no se duplica nada.
    */
   async function confirmar() {
-    setGuardando(true);
+    if (guardando || cargado !== dia) return;
+    // Lo elegido o escrito sin pulsar «Añadir» o «Apuntar» también cuenta.
+    const todas = conLoElegido();
+    const recado = avisoTexto.trim();
+    const todosLosAvisos: Aviso[] = recado
+      ? [...avisos, { id: crypto.randomUUID(), clientId: avisoCliente || null, texto: recado }]
+      : avisos;
+    setLineas(todas);
+    setElegidos([]);
+    setAvisos(todosLosAvisos);
+    setAvisoTexto("");
     setError(null);
-    const aMano = lineas.filter((l) => !l.medido && l.minutos > 0);
-    if (aMano.length > 0) {
-      const fin = new Date();
-      const { error: fallo } = await supabase.from("work_sessions").insert(
-        aMano.map((l) => ({
-          card_id: null,
-          client_id: l.clientId,
-          column_key: "",
-          column_label: l.fase,
-          profile_id: me.id,
-          started_at: new Date(fin.getTime() - l.minutos * 60000).toISOString(),
-          ended_at: fin.toISOString(),
-        })),
-      );
-      if (fallo) {
-        setGuardando(false);
-        setError("No se ha podido guardar el parte. Puedes salir igualmente.");
-        return;
-      }
+
+    if (todas.length === 0 && !sinHoras) {
+      setSinHoras(true);
+      setError("No has apuntado ninguna hora. Si es así, vuelve a pulsar para guardar igualmente.");
+      return;
     }
+
+    setGuardando(true);
+    const fallido = (que: string) => {
+      setGuardando(false);
+      setError(`${que} No se ha perdido nada: vuelve a pulsar Guardar.`);
+    };
+
+    const nuevas = todas.filter((l) => !l.guardada && l.minutos > 0);
+    if (nuevas.length > 0) {
+      const { error: fallo } = await supabase.from("work_sessions").upsert(
+        nuevas.map((l) => {
+          const { ini, fin } = tramoDe(dia, l.minutos);
+          return {
+            id: l.id,
+            card_id: null,
+            client_id: l.clientId,
+            column_key: "",
+            column_label: l.fase,
+            profile_id: me.id,
+            started_at: ini.toISOString(),
+            ended_at: fin.toISOString(),
+          };
+        }),
+      );
+      if (fallo) return fallido("No se han podido guardar las horas.");
+    }
+
+    for (const l of todas) {
+      if (!l.guardada || l.medido || l.guardada.minutos === l.minutos) continue;
+      const fin = new Date(new Date(l.guardada.inicio).getTime() + l.minutos * 60000);
+      const { error: fallo } = await supabase
+        .from("work_sessions")
+        .update({ ended_at: fin.toISOString() })
+        .eq("id", l.id);
+      if (fallo) return fallido("No se han podido guardar los cambios.");
+    }
+
+    if (quitadas.length > 0) {
+      const { error: fallo } = await supabase.from("work_sessions").delete().in("id", quitadas);
+      if (fallo) return fallido("No se han podido quitar las líneas borradas.");
+    }
+
     // Los avisos se guardan aunque no haya horas apuntadas: alguien puede
     // cerrar el día sin repartir tiempo pero con cosas a medias.
-    if (avisos.length > 0) {
-      const { error: falloAvisos } = await supabase.from("daily_notes").insert(
-        avisos.map((a) => ({
+    if (todosLosAvisos.length > 0) {
+      const { error: fallo } = await supabase.from("daily_notes").upsert(
+        todosLosAvisos.map((a) => ({
+          id: a.id,
           profile_id: me.id,
           client_id: a.clientId,
           text: a.texto,
+          day: dia,
         })),
+        { onConflict: "id", ignoreDuplicates: true },
       );
-      if (falloAvisos) {
-        setGuardando(false);
-        setError("Las horas se han guardado, pero los avisos no. Vuelve a intentarlo.");
-        return;
-      }
+      if (fallo) return fallido("Las horas se han guardado, pero los avisos no.");
     }
 
+    // Se deja de escribir el borrador antes de borrarlo, o volvería a salir.
+    setCargado("");
+    escribirBorrador(claveBorrador(me.id, dia), null);
     setGuardando(false);
-    onConfirmar();
+    onConfirmar(
+      dia,
+      todas.reduce((a, l) => a + l.minutos, 0),
+    );
   }
 
   const iconoDe = (f: string) => TAREAS.find((t) => t.key === f)?.icono ?? "•";
 
-  return (
+  return createPortal(
     <div className="parte" role="dialog" aria-label="Parte del día">
       <div className="parte__caja">
         <header className="parte__cab">
           <div>
-            <h2 className="parte__titulo">¿Qué has hecho hoy?</h2>
+            <h2 className="parte__titulo">{dia === hoy ? "¿Qué has hecho hoy?" : "¿Qué hiciste ese día?"}</h2>
             <p className="parte__sub">
-              Apúntalo antes de cerrar la jornada. Si llevabas el cronómetro, ya está puesto.
+              Lo que ya tenías guardado sale en la lista y lo puedes corregir o quitar.
             </p>
+            <label className="parte__dia">
+              Día
+              <input
+                className="input-inline"
+                type="date"
+                value={dia}
+                max={hoy}
+                disabled={guardando}
+                onChange={(e) => {
+                  if (e.target.value && e.target.value <= hoy) setDia(e.target.value);
+                }}
+              />
+              {dia !== hoy && (
+                <button type="button" className="btn btn--ghost" onClick={() => setDia(hoy)}>
+                  Volver a hoy
+                </button>
+              )}
+            </label>
           </div>
           <button type="button" className="parte__cerrar" onClick={onCancelar} aria-label="Cerrar">
             ✕
@@ -215,11 +396,20 @@ export default function SalidaDelDia({ me, clients, onConfirmar, onCancelar }: P
         </header>
 
         <div className="parte__cuerpo">
+          {recuperado && !cargando && (
+            <div className="notice parte__recuperado">
+              <span>Hay cosas que dejaste sin guardar. Pulsa Guardar para que cuenten.</span>
+              <button type="button" className="btn btn--ghost" onClick={descartar}>
+                Descartarlas
+              </button>
+            </div>
+          )}
+
           {/* ------------------------------------------------- lo ya apuntado */}
           <div className="parte__lista">
-            {cargando && <p className="parte__vacio">Mirando lo de hoy…</p>}
+            {cargando && <p className="parte__vacio">Mirando lo apuntado…</p>}
 
-            {!cargando && lineas.length === 0 && (
+            {!cargando && cargado === dia && lineas.length === 0 && (
               <p className="parte__vacio">
                 Todavía no has apuntado nada. Añade abajo lo que hayas hecho — aunque sea
                 aproximado, vale.
@@ -262,7 +452,10 @@ export default function SalidaDelDia({ me, clients, onConfirmar, onCancelar }: P
                     >
                       −
                     </button>
-                    <b>{reloj(l.minutos)}</b>
+                    <b>
+                      {reloj(l.minutos)}
+                      {!l.guardada && <small className="parte__sin">sin guardar</small>}
+                    </b>
                     <button
                       type="button"
                       onClick={() =>
@@ -281,7 +474,7 @@ export default function SalidaDelDia({ me, clients, onConfirmar, onCancelar }: P
                   <button
                     type="button"
                     className="parte__quitar"
-                    onClick={() => setLineas((prev) => prev.filter((x) => x.id !== l.id))}
+                    onClick={() => quitar(l)}
                     aria-label="Quitar esta línea"
                   >
                     ✕
@@ -378,7 +571,7 @@ export default function SalidaDelDia({ me, clients, onConfirmar, onCancelar }: P
 
           {/* Paso final: lo que queda a medias. Opcional, pero es lo que hace
               que mañana el equipo sepa por dónde iba cada uno. */}
-          <div className="parte__paso">
+          <div className="parte__medias">
             <div className="parte__paso-cab">
               <span className="parte__num">4</span>
               <div>
@@ -448,12 +641,22 @@ export default function SalidaDelDia({ me, clients, onConfirmar, onCancelar }: P
             </div>
           </div>
 
-          {error && <div className="notice notice--error">{error}</div>}
         </div>
+
+        {error && (
+          <div className="notice notice--error parte__error" role="alert">
+            <span>{error}</span>
+            {!cargando && cargado !== dia && (
+              <button type="button" className="btn" onClick={() => void cargar()}>
+                Reintentar
+              </button>
+            )}
+          </div>
+        )}
 
         <footer className="parte__pie">
           <span className="parte__total">
-            Total de hoy <b>{reloj(total)}</b>
+            {dia === hoy ? "Total de hoy" : "Total del día"} <b>{reloj(total)}</b>
           </span>
           <div className="parte__botones">
             <button type="button" className="btn btn--ghost" onClick={onCancelar}>
@@ -463,13 +666,18 @@ export default function SalidaDelDia({ me, clients, onConfirmar, onCancelar }: P
               type="button"
               className="btn btn--primary"
               onClick={() => void confirmar()}
-              disabled={guardando}
+              disabled={guardando || cargando || cargado !== dia}
             >
-              {guardando ? "Guardando…" : "Guardar y cerrar la jornada"}
+              {guardando
+                ? "Guardando…"
+                : dia === hoy
+                  ? "Guardar y cerrar la jornada"
+                  : "Guardar ese día"}
             </button>
           </div>
         </footer>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

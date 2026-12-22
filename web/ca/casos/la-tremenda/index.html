@@ -1263,7 +1263,7 @@ footer{background:var(--dark);color:#fff;overflow:hidden}
 .team{display:grid;gap:24px;margin-top:clamp(56px,7vw,96px)}
 .team-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 32px}
 .team-head p{color:var(--ink-2);max-width:46ch}
-.team-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.team-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .team-row li{display:grid;gap:4px;min-width:0}
 .team-row figure{position:relative;margin:0 0 10px;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#F4F4F1;box-shadow:inset 0 -6px 0 var(--lime)}
 .team-row img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
@@ -1309,6 +1309,10 @@ footer{background:var(--dark);color:#fff;overflow:hidden}
 @media (max-width:420px){.langs a{min-width:26px;padding:0 4px;font-size:11px}}
 .team-photo{margin:28px 0 24px;aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:#F4F4F1}.team-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 45%;display:block}@media (max-width:700px){.team-photo{aspect-ratio:4/3;border-radius:18px}}
 @media (max-width:700px){.office-video[data-loop]{aspect-ratio:16/9}}.office-video[data-loop] > video{object-fit:cover}
+.team-video{margin-top:clamp(24px,3vw,36px);aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:#151515}.team-video video{width:100%;height:100%;object-fit:cover;display:block}@media (max-width:700px){.team-video{border-radius:18px}}
+.office-team{margin-top:0}
+.team-top{margin:28px 0 24px}
+.team-row small{display:block;margin-top:4px;font-size:13px;line-height:1.45;color:var(--ink-2)}
 </style>
 
 <div class="loader" id="loader" aria-hidden="true"><div class="loader-in"><b><i>21</i>DAYS</b><span class="bar"><i id="loadBar"></i></span><small id="loadPct">0%</small></div></div>
@@ -1786,22 +1790,22 @@ footer{background:var(--dark);color:#fff;overflow:hidden}
       <h2 class="h2" style="margin-bottom:48px;max-width:16ch">Qui hi ha al darrere.</h2>
       <div class="founders">
         <article class="person">
-          <div class="ph has-img"><img data-src="equipo/adri-2026.jpg" alt="Adrià Dorca, cofundador de 21DAYS"></div>
-          <h3>Adrià Dorca</h3>
-          <p class="role">Cofundador, contingut i creixement</p>
-          <p class="bio">La cara de 21DAYS. Explica a les seves xarxes com 21DAYS fa virals negocis normals i és present a cada estratègia i a cada rodatge.</p>
+          <div class="ph has-img"><img data-src="equipo/adri-2026.jpg" alt="Adrià Dorca Gimeno, cofundador i CEO de 21DAYS"></div>
+          <h3>Adrià Dorca Gimeno</h3>
+          <p class="role">Cofundador i CEO · Estratègia i publicitat</p>
+          <p class="bio">Traça l'estratègia de cada marca i n'escriu els guions: quina història explicar, a qui i com, perquè el contingut no només es vegi, sinó que acabi portant clients. Dirigeix la publicitat a les xarxes i les automatitzacions amb IA que estalvien hores de feina a cada negoci i li permeten créixer sense sumar més tasques. És a cada estratègia des del primer dia i és la cara de 21DAYS a les xarxes, on explica com treballa l'agència.</p>
         </article>
         <article class="person">
-          <div class="ph has-img"><img data-src="equipo/aina-2026.jpg" alt="Aina Viciano, cofundadora de 21DAYS"></div>
-          <h3>Aina Viciano</h3>
-          <p class="role">Cofundadora, direcció creativa</p>
-          <p class="bio">El criteri visual de cada peça. Va dirigir les campanyes de DKSIDE amb productora, càsting i equip complet.</p>
+          <div class="ph has-img"><img data-src="equipo/aina-2026.jpg" alt="Aina Viciano Garcia, cofundadora i CEO de 21DAYS"></div>
+          <h3>Aina Viciano Garcia</h3>
+          <p class="role">Cofundadora i CEO · Direcció creativa</p>
+          <p class="bio">Dirigeix la part creativa de l'agència: l'estètica de cada vídeo, la imatge de cada marca i el disseny de les seves pàgines web. Abans de cada gravació defineix l'estil, els plans i el to visual, i vetlla perquè tot el que surt de 21DAYS es vegi cuidat, propi i coherent, a les xarxes i a la web. Va dirigir les campanyes de DKSIDE amb productora, càsting i equip complet.</p>
         </article>
       </div>
       <div class="team">
         <div class="team-head"><h3 class="h3">L'equip</h3><p>Un equip fix i jove de Mataró. Qui comença el teu projecte és qui el continua.</p></div>
-        <figure class="team-photo"><img data-src="equipo/equipo-sofa.jpg" alt="L'equip de 21DAYS al sofà de l'oficina de Mataró"></figure>
-        <ul class="team-row"><li><figure><img data-src="equipo/adri-2026.jpg" alt="Adrià Dorca, CEO · Estratègia i storytelling, a 21DAYS"></figure><em>CEO</em><b>Adrià Dorca</b><span>Estratègia i storytelling</span></li><li><figure><img data-src="equipo/aina-2026.jpg" alt="Aina Viciano, CEO · Presentació i gravació, a 21DAYS"></figure><em>CEO</em><b>Aina Viciano</b><span>Presentació i gravació</span></li><li><figure><img data-src="equipo/lidia-2026.jpg" alt="Lidia Rodríguez, Gravació, a 21DAYS"></figure><b>Lidia Rodríguez</b><span>Gravació</span></li><li><figure><img data-src="equipo/marina-2026.jpg" alt="Marina Camp, Gravació, a 21DAYS"></figure><b>Marina Camp</b><span>Gravació</span></li><li><figure><img data-src="equipo/puga.jpg" alt="Jordi Puiggròs, Edició de vídeo, a 21DAYS"></figure><b>Jordi Puiggròs</b><span>Edició de vídeo</span></li></ul>
+        <div class="team-video team-top"><video data-src="equipo/equipo.mp4" poster="equipo/equipo.jpg" muted loop playsinline preload="none" aria-label="Vídeo de l'equip de 21DAYS: primer tots junts i després cadascú treballant a l'oficina"></video></div>
+        <ul class="team-row"><li><figure><img data-src="equipo/adri-2026.jpg" alt="Adrià Dorca Gimeno, cofundador i CEO de 21DAYS"></figure><em>CEO</em><b>Adrià Dorca Gimeno</b><span>Estratègia, guions, publicitat i IA</span><small>Defineix què explicar i com fer-ho arribar a qui compra. Escriu els guions, porta la publicitat i munta les automatitzacions amb IA de cada client.</small></li><li><figure><img data-src="equipo/aina-2026.jpg" alt="Aina Viciano Garcia, cofundadora i CEO de 21DAYS"></figure><em>CEO</em><b>Aina Viciano Garcia</b><span>Direcció creativa i disseny web</span><small>Dona a cada marca una imatge pròpia, del primer vídeo a la web. Dirigeix l'estil de cada gravació i dissenya les pàgines web dels clients.</small></li><li><figure><img data-src="equipo/lidia-2026.jpg" alt="Lidia Rodríguez, creadora audiovisual a 21DAYS"></figure><em>Creadora audiovisual</em><b>Lidia Rodríguez</b><span>Rodatge i edició de vídeo</span><small>Grava al negoci de cada client i edita les peces fins que són a punt per publicar. Vetlla perquè cada vídeo enganxi des del primer segon.</small></li><li><figure><img data-src="equipo/marina-2026.jpg" alt="Marina Rodríguez, creadora audiovisual a 21DAYS"></figure><em>Creadora audiovisual</em><b>Marina Rodríguez</b><span>Rodatge i edició de vídeo</span><small>Capta el millor de cada negoci amb la càmera i ho converteix en vídeos amb ritme i detall. S'encarrega del rodatge i de l'edició de principi a fi.</small></li></ul>
       </div>
     </div>
   </section>
@@ -1823,8 +1827,7 @@ footer{background:var(--dark);color:#fff;overflow:hidden}
     <h1>L'espai de 21DAYS.</h1>
     <p class="lede">Una oficina a Mataró on es pensen, s'editen i es programen els vídeos dels seus clients. La porta és oberta: vine a conèixer l'equip.</p>
   </div>
-  <section class="wrap"><div class="slotv office-video" data-src="oficina/video.mp4"><div class="slot-ph"><span class="eyebrow">Molt aviat</span><p>Aquí hi haurà un vídeo que ensenyarà l'oficina per dins.</p></div></div></section>
-  <section class="wrap"><div class="office-real"><figure><img data-src="oficina/a.jpg" alt="L'equip treballant a la taula gran de l'oficina de 21DAYS a Mataró"></figure><figure><img data-src="oficina/b.jpg" alt="L'equip de 21DAYS revisant vídeos a l'oficina"></figure><figure><img data-src="oficina/c.jpg" alt="Taula d'edició de l'oficina de 21DAYS a Mataró"></figure><figure><img data-src="oficina/d.jpg" alt="L'oficina de 21DAYS a Mataró, amb l'equip en marxa"></figure></div></section>
+  <section class="wrap" style="padding-bottom:clamp(64px,9vw,128px)"><div class="team-video office-team"><video data-src="equipo/equipo.mp4" poster="equipo/equipo.jpg" muted loop playsinline preload="none" aria-label="Vídeo de l'equip de 21DAYS treballant a l'oficina de Mataró"></video></div></section>
   <section class="block" style="background:var(--white)">
     <div class="wrap where">
       <div>
@@ -2723,6 +2726,8 @@ function fillSlots(root){
   });
 }
 fillSlots();
+// Vídeo del equipo: se carga y se reproduce solo cuando se ve en pantalla
+(function(){const vs=document.querySelectorAll('.team-video video[data-src]');if(!vs.length||!('IntersectionObserver' in window))return;const calma=matchMedia('(prefers-reduced-motion: reduce)').matches;const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.getAttribute('src'))v.src=v.dataset.src;if(!calma)v.play().catch(()=>{})}else if(v.getAttribute('src'))v.pause()}),{rootMargin:'200px'});vs.forEach(v=>{if(calma)v.controls=true;io.observe(v)})})();
 // El reproductor del proceso aparece solo cuando proceso.mp4 está subido
 function checkProceso(root){
   const sec=$('.cs-proc',root); if(!sec) return;

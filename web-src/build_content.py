@@ -54,7 +54,7 @@ def doc(lang,title,desc,path,inner,ld,alt=None,og='website'):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{u}">
-<meta property="og:image" content="{D}/oficina/a.jpg">
+<meta property="og:image" content="{D}/og-21days.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="21DAYS"><meta name="twitter:image" content="{D}/og-21days.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap">
 <style>{CSS}</style>
@@ -94,7 +94,7 @@ for i,p in enumerate(live):
 {cta('es')}
 </main>
 <section class="related"><h2>Sigue leyendo</h2><div class="grid">{cards(rel)}</div></section>'''
-    ld=[{"@context":"https://schema.org","@type":"BlogPosting","headline":p["h1"],"description":p["description"],"datePublished":p["publish_date"],"dateModified":p["publish_date"],"inLanguage":"es-ES","mainEntityOfPage":D+path,"image":D+"/oficina/a.jpg","author":ORGREF,"publisher":{**ORGREF,"logo":{"@type":"ImageObject","url":D+"/oficina/a.jpg"}},"keywords":p["keyword"]},
+    ld=[{"@context":"https://schema.org","@type":"BlogPosting","headline":p["h1"],"description":p["description"],"datePublished":p["publish_date"],"dateModified":p["publish_date"],"inLanguage":"es-ES","mainEntityOfPage":D+path,"image":D+"/oficina/a.jpg","author":ORGREF,"publisher":{**ORGREF,"logo":{"@type":"ImageObject","url":D+"/logo-21days.png"}},"keywords":p["keyword"]},
         faq_ld(p["faq"]),
         {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":D+"/"},{"@type":"ListItem","position":2,"name":"Blog","item":D+"/blog/"},{"@type":"ListItem","position":3,"name":p["h1"],"item":D+path}]}]
     t=p['title'] if len(p['title'])>50 else p['title']+' · 21DAYS'

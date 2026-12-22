@@ -1,0 +1,38 @@
+{
+  "_nota": "Lo que la web muestra ahora mismo. Lo mantiene actualizar_seguidores.py: no editar a mano salvo para corregir.",
+  "fecha": "2026-12-21",
+  "clientes": {
+    "mims": {
+      "brand": 5853605,
+      "ig": 8378,
+      "crece": {
+        "antes": 877,
+        "valor": 7500,
+        "paso": 500
+      }
+    },
+    "moss": {
+      "brand": 5312692,
+      "ig": 3703
+    },
+    "la-tremenda": {
+      "brand": 5343197,
+      "ig": 3473
+    },
+    "clinica-dermaesthetics": {
+      "brand": 5349664,
+      "ig": 10524,
+      "compacto": true,
+      "crece": {
+        "antes": 7193,
+        "valor": 3000,
+        "paso": 500
+      }
+    },
+    "pilates-and-co": {
+      "brand": 6811171,
+      "ig": 5289
+    }
+  },
+  "grafica_ultimo_mes": "2026-11"
+}

@@ -44,6 +44,7 @@ def doc(lang,title,desc,path,inner,ld,alt=None,og='website'):
 <head>
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
+<script>(function(){{try{{document.addEventListener("click",function(e){{var a=e.target.closest&&e.target.closest("a[hreflang]");if(a)localStorage.setItem("21d-idioma",a.getAttribute("hreflang"))}},true)}}catch(e){{}}}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">

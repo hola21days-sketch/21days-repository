@@ -43,6 +43,7 @@ def doc(lang,title,desc,path,inner,ld,alt=None,og='website'):
 <html lang="{lang}">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">

@@ -96,7 +96,7 @@ for i,p in enumerate(live):
 {cta('es')}
 </main>
 <section class="related"><h2>Sigue leyendo</h2><div class="grid">{cards(rel)}</div></section>'''
-    ld=[{"@context":"https://schema.org","@type":"BlogPosting","headline":p["h1"],"description":p["description"],"datePublished":p["publish_date"],"dateModified":p["publish_date"],"inLanguage":"es-ES","mainEntityOfPage":D+path,"image":D+"/oficina/a.jpg","author":ORGREF,"publisher":{**ORGREF,"logo":{"@type":"ImageObject","url":D+"/logo-21days.png"}},"keywords":p["keyword"]},
+    ld=[{"@context":"https://schema.org","@type":"BlogPosting","headline":p["h1"],"description":p["description"],"datePublished":p["publish_date"],"dateModified":p["publish_date"],"inLanguage":"es-ES","mainEntityOfPage":D+path,"image":D+"/oficina/01.jpg","author":ORGREF,"publisher":{**ORGREF,"logo":{"@type":"ImageObject","url":D+"/logo-21days.png"}},"keywords":p["keyword"]},
         faq_ld(p["faq"]),
         {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":D+"/"},{"@type":"ListItem","position":2,"name":"Blog","item":D+"/blog/"},{"@type":"ListItem","position":3,"name":p["h1"],"item":D+path}]}]
     t=p['title'] if len(p['title'])>50 else p['title']+' · 21DAYS'
